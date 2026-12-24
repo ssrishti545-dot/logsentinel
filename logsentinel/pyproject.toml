@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logsentinel"
+version = "1.0.0"
+description = "Automated log analyzer and threat detector for auth.log, Apache/Nginx, and Windows Event CSVs."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Your Name"},
+]
+keywords = ["cybersecurity", "soc", "siem", "log-analysis", "detection-engineering", "mitre-attack"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Programming Language :: Python :: 3",
+]
+
+# Core log parsing, detections, SQLite storage, reports, and web dashboard use stdlib only.
+dependencies = []
+
+[project.optional-dependencies]
+online = [
+    "requests>=2.31.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+logsentinel = "logsentinel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["logsentinel*"]
+
+[tool.setuptools.package-data]
+logsentinel = ["static/*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"logsentinel/reporter.py" = ["E501"]

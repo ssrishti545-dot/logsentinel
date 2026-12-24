@@ -1,0 +1,3 @@
+# Optional dependencies for --online IP threat intelligence (AbuseIPDB / VirusTotal).
+# Core log analysis, reporting, SQLite storage, and web dashboard run with stdlib alone.
+requests>=2.31.0

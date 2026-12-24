@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogSentinel &mdash; Automated Log &amp; Threat Detection Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">LogSentinel</div>
+          <div class="brand-sub">SOC Detection Console</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-view="overview" type="button">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-btn" data-view="analyze" type="button">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+          <span>Analyze Logs</span>
+        </button>
+        <button class="nav-btn" data-view="alerts" type="button">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Alerts Explorer</span>
+        </button>
+        <button class="nav-btn" data-view="runs" type="button">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Run History</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="dot"></span>
+          <span id="engine-status">Detection Engine Ready</span>
+        </div>
+        <div class="mini-pills" id="intel-pills"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p class="subtitle" id="page-subtitle">MITRE ATT&amp;CK detections, attacker IPs, and parsed log telemetry</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="toggle" title="Enable AbuseIPDB / VirusTotal IP enrichment (requires API keys)">
+            <input type="checkbox" id="online-toggle">
+            <span class="toggle-track"></span>
+            <span>Online IP Intel</span>
+          </label>
+          <button class="btn btn-secondary" id="btn-load-demo" type="button">Run Demo Logs</button>
+          <button class="btn btn-primary" data-jump="analyze" type="button">+ Analyze Log</button>
+        </div>
+      </header>
+
+      <!-- VIEW: Overview -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Events Parsed</div>
+            <div class="kpi-value" id="kpi-events">0</div>
+            <div class="kpi-hint" id="kpi-runs-hint">Across 0 analysis runs</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Alerts</div>
+            <div class="kpi-value" id="kpi-alerts">0</div>
+            <div class="kpi-hint">MITRE ATT&amp;CK mapped</div>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <div class="kpi-label">Critical / High Alerts</div>
+            <div class="kpi-value" id="kpi-crithigh">0</div>
+            <div class="kpi-hint">Immediate triage priority</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Top Attacker IP</div>
+            <div class="kpi-value kpi-ip" id="kpi-topip">-</div>
+            <div class="kpi-hint" id="kpi-topip-hint">No threats recorded</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>Alert Severity Breakdown</h2></div>
+            <div class="donut-wrap">
+              <div id="sev-donut" class="donut-box"></div>
+              <div id="sev-legend" class="legend"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Top Triggered Rules</h2></div>
+            <div id="top-rules-chart" class="bars"></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>Top Attacker IPs (by Hit Count)</h2></div>
+            <div id="top-ips-chart" class="bars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>MITRE ATT&amp;CK Techniques</h2></div>
+            <div id="top-mitre-chart" class="bars"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent Analysis Runs</h2>
+            <button class="link-btn" data-jump="runs" type="button">View all runs &rarr;</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Verdict</th><th>Score</th><th>Log File</th><th>Type</th><th>Events</th><th>Alerts</th><th>Time (UTC)</th><th></th></tr></thead>
+              <tbody id="recent-runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Analyze Logs -->
+      <section class="view" id="view-analyze">
+        <div class="analyze-grid">
+          <div class="panel">
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="upload" type="button">Upload Log File</button>
+              <button class="tab-btn" data-tab="paste" type="button">Paste Raw Logs</button>
+            </div>
+            <div class="field-inline">
+              <label for="log-type-select">Log Format</label>
+              <select id="log-type-select">
+                <option value="auto">Auto-Detect</option>
+                <option value="auth">Linux auth.log (SSH / sudo / firewall)</option>
+                <option value="web">Apache / Nginx Access Log</option>
+                <option value="windows">Windows Security Event CSV</option>
+              </select>
+            </div>
+
+            <div class="tab-pane active" id="tab-upload">
+              <div class="dropzone" id="dropzone" tabindex="0" role="button">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div class="drop-title">Drag &amp; drop <code>auth.log</code>, <code>access.log</code>, or Windows <code>.csv</code></div>
+                <div class="drop-sub">Parsed locally in Python &mdash; supports files up to 15 MB</div>
+                <input type="file" id="file-input" accept=".log,.csv,.txt" hidden>
+                <button class="btn btn-secondary" id="btn-browse" type="button">Choose File</button>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-paste">
+              <div class="field-row">
+                <label for="raw-filename">Label / Filename</label>
+                <input type="text" id="raw-filename" value="pasted.log">
+              </div>
+              <div class="field-row">
+                <label for="raw-content">Raw Log Lines</label>
+                <textarea id="raw-content" rows="9" placeholder="Dec 24 10:01:02 srv sshd[123]: Failed password for root from 198.51.100.23 port 54321 ssh2"></textarea>
+              </div>
+              <button class="btn btn-primary" id="btn-analyze-raw" type="button">Analyze Logs</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Built-in Synthetic Sample Logs</h2></div>
+            <p class="muted">Safe, realistic logs demonstrating SSH brute-force, impossible travel, SQLi/XSS, port scans, and Windows Event IDs.</p>
+            <div id="samples-list" class="samples-list"></div>
+          </div>
+        </div>
+        <div id="analyze-report-slot"></div>
+      </section>
+
+      <!-- VIEW: Alerts Explorer -->
+      <section class="view" id="view-alerts">
+        <div class="panel">
+          <div class="toolbar">
+            <input type="search" id="alert-search" placeholder="Search IP, user, rule ID, MITRE (e.g. T1110)...">
+            <div class="chips" id="sev-chips">
+              <button class="chip active" data-sev="" type="button">ALL</button>
+              <button class="chip" data-sev="critical" type="button">CRITICAL</button>
+              <button class="chip" data-sev="high" type="button">HIGH</button>
+              <button class="chip" data-sev="medium" type="button">MEDIUM</button>
+              <button class="chip" data-sev="low" type="button">LOW</button>
+            </div>
+          </div>
+          <div id="alerts-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: Run History -->
+      <section class="view" id="view-runs">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="chips" id="type-chips">
+              <button class="chip active" data-type="" type="button">ALL TYPES</button>
+              <button class="chip" data-type="auth" type="button">AUTH.LOG</button>
+              <button class="chip" data-type="web" type="button">WEB</button>
+              <button class="chip" data-type="windows" type="button">WINDOWS CSV</button>
+            </div>
+            <button class="btn btn-danger-outline" id="btn-clear-runs" type="button">Clear History</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Verdict</th><th>Score</th><th>Source File</th><th>Type</th><th>Events</th><th>Alerts</th><th>Time (UTC)</th><th>Actions</th></tr></thead>
+              <tbody id="runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="run-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Log analysis report">
+      <div class="modal-head">
+        <h2>Analysis Run Report</h2>
+        <button class="btn-icon" id="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

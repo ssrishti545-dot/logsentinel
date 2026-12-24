@@ -1,0 +1,11 @@
+TimeCreated,EventID,TargetUserName,IpAddress,Computer,LogonType,Country,NewProcessName
+2026-12-24 08:10:01,4625,jdoe,185.220.101.19,DC-01.corp.local,3,DE,
+2026-12-24 08:10:04,4625,jdoe,185.220.101.19,DC-01.corp.local,3,DE,
+2026-12-24 08:10:07,4625,jdoe,185.220.101.19,DC-01.corp.local,3,DE,
+2026-12-24 08:10:11,4625,jdoe,185.220.101.19,DC-01.corp.local,3,DE,
+2026-12-24 08:10:12,4740,jdoe,185.220.101.19,DC-01.corp.local,3,DE,
+2026-12-24 08:25:00,4624,mchen,198.51.100.12,APP-02.corp.local,10,US,
+2026-12-24 08:52:15,4624,mchen,203.0.113.99,APP-02.corp.local,10,IN,
+2026-12-24 08:53:02,4672,mchen,203.0.113.99,DC-01.corp.local,10,IN,
+2026-12-24 08:56:10,4720,svc_backup,203.0.113.99,DC-01.corp.local,,IN,
+2026-12-24 09:05:00,4624,admin,10.0.1.25,WS-14.corp.local,2,US,
